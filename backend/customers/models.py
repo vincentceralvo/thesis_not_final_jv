@@ -1,0 +1,36 @@
+from django.contrib.postgres.fields import ArrayField
+from django.db import models
+
+from common.db import TimeStamped, UUIDModel
+
+
+class Customer(TimeStamped):
+    profile = models.OneToOneField("accounts.Profile", models.CASCADE, related_name="customer")
+    address = models.CharField(max_length=500, default="", blank=True)
+
+    class Meta(TimeStamped.Meta):
+        db_table = "customers"
+
+
+class CustomerPreference(models.Model):
+    customer = models.OneToOneField(Customer, models.CASCADE, primary_key=True, related_name="preference")
+    preferred_size_ids = ArrayField(models.UUIDField(), default=list)
+    undertone_override = models.TextField(null=True)
+
+    class Meta:
+        managed = False
+        db_table = "customer_preferences"
+
+
+class ConsentRecord(UUIDModel):
+    PURPOSES = ("virtual_tryon", "skin_tone_analysis")
+
+    customer = models.ForeignKey(Customer, models.CASCADE, related_name="consents")
+    purpose = models.TextField()
+    policy_version = models.TextField()
+    granted_at = models.DateTimeField(db_default=models.functions.Now(), editable=False)
+    revoked_at = models.DateTimeField(null=True)
+
+    class Meta(UUIDModel.Meta):
+        db_table = "consent_records"
+        ordering = ["-granted_at"]

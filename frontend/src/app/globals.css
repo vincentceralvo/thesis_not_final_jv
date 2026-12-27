@@ -1,0 +1,38 @@
+@import "tailwindcss";
+
+/* "Taupe Touch" design tokens. The five brand colors are fixed by the thesis specification. */
+@theme {
+  --color-taupe: #d1c7bd;
+  --color-ivory: #f1ece6;
+  --color-mocha: #a48374;
+  --color-beige: #ebe2db;
+  --color-sand: #cbac8d;
+
+  /* Supporting tones, derived for readable text, hover states and status messages */
+  --color-ink: #2f2622;
+  --color-ink-soft: #6a5a50;
+  --color-mocha-dark: #8d6d5f;
+  --color-line: #dcd1c6;
+  --color-paper: #f8f5f1;
+  --color-good: #55633f;
+  --color-warn: #7f5a1e;
+  --color-bad: #96412f;
+
+  --font-sans: "Figtree Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Cormorant Garamond Variable", ui-serif, Georgia, serif;
+  --radius-card: 1rem;
+  --shadow-soft: 0 1px 2px rgb(47 38 34 / 0.04), 0 8px 24px -12px rgb(47 38 34 / 0.14);
+}
+
+@layer base {
+  html { color-scheme: light; }
+  body { @apply bg-ivory text-ink font-sans antialiased; }
+  h1, h2, .display { @apply font-serif font-medium tracking-tight; }
+  :focus-visible { outline: 2px solid var(--color-ink); outline-offset: 2px; }
+  button:not(:disabled), [role="button"] { cursor: pointer; }
+  ::selection { background: var(--color-sand); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
