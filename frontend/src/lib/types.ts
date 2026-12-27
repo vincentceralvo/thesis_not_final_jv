@@ -118,3 +118,25 @@ export type Analysis = {
 };
 export type MatchedProduct = CatalogProduct & { matches: { color_id: string; color: string; hex: string; recommended: string; difference: number }[] };
 export type Palette = { id: string; analysis_id: string | null; name: string; undertone: Undertone; colors: { name: string; hex: string }[]; created_at: string };
+
+// ---------- dashboard and reports ----------
+export type DashboardData = {
+  date_from: string; date_to: string;
+  customers?: { total: number; new: number };
+  orders?: { total: number; by_status: Record<OrderStatus, number>; placed: number; placed_by_status: Record<OrderStatus, number>; recent: Order[] };
+  best_sellers?: { name: string; category: string; units: number; orders: number; revenue: string }[];
+  products?: { total: number; active: number; categories: { name: string; count: number }[] };
+  inventory?: { variants: number; units: number; value: string; out: number; low: number; no_cost: number };
+  sales?: { payments: string; refunds: string; net: string; count: number; change: number | null; all_time: string; group: "day" | "week" | "month"; trend: { period: string; net: string }[]; recent: Transaction[] };
+  production?: { mine: boolean; open: number; late: number; by_status: Record<string, number> };
+};
+export type Kind = "text" | "money" | "number" | "date" | "datetime" | "percent" | "status";
+export type ReportInfo = {
+  key: string; title: string; description: string; dates: boolean; search: string; columns: { key: string; label: string; kind: Kind }[];
+  choices: { name: string; label: string; options: string[]; default: string }[];
+};
+export type ReportData = {
+  filters: { start: string | null; end: string | null }; rows: Record<string, string | number | null>[]; note: string;
+  chart: { form: "line" | "bar"; title: string; kind: Kind; rows: { label: string; value: string | number }[] } | null;
+  summary: { label: string; value: string | number | null; kind: Kind }[];
+};

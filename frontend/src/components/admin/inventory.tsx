@@ -1,4 +1,5 @@
 "use client";
+import { useSearchParams } from "next/navigation";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
 import { api, ApiError } from "@/lib/api";
@@ -11,7 +12,7 @@ import { FilterBar, ListTable, useCan, useList } from "./common";
 
 export function Inventory() {
   const can = useCan()("inventory.manage");
-  const list = useList<Stock>("stock", "admin/inventory");
+  const list = useList<Stock>("stock", "admin/inventory", { level: useSearchParams().get("level") ?? "" });
   const [editing, setEditing] = useState<Stock | null>(null);
   return (
     <>

@@ -1,7 +1,7 @@
 "use client";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useParams, useSearchParams } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { api, ApiError } from "@/lib/api";
 import { date, dateTime, label, money } from "@/lib/format";
@@ -20,7 +20,7 @@ const ACTION: Record<OrderStatus, string> = { pending: "Reopen", confirmed: "Con
 
 export function AdminOrders() {
   const { currency } = useStore();
-  const list = useList<Order>("admin-orders", "admin/orders");
+  const list = useList<Order>("admin-orders", "admin/orders", { status: useSearchParams().get("status") ?? "" });
   return (
     <>
       <PageHeader title="Orders" />

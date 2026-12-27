@@ -1,5 +1,6 @@
 """The response envelope, pagination and error handling every endpoint shares."""
 import logging
+from decimal import Decimal
 
 from django.core.exceptions import ObjectDoesNotExist
 from django.db import IntegrityError
@@ -8,6 +9,7 @@ from rest_framework import exceptions, status
 from rest_framework.pagination import PageNumberPagination
 from rest_framework.renderers import JSONRenderer
 from rest_framework.response import Response
+from rest_framework.utils.encoders import JSONEncoder
 
 logger = logging.getLogger(__name__)
 
@@ -24,7 +26,16 @@ class DomainError(exceptions.APIException):
             self.status_code = status_code
 
 
+class Encoder(JSONEncoder):
+    """Money leaves the API as text ("1300.00"), so no reader rounds it."""
+
+    def default(self, obj):
+        return str(obj) if isinstance(obj, Decimal) else super().default(obj)
+
+
 class EnvelopeRenderer(JSONRenderer):
+    encoder_class = Encoder
+
     def render(self, data, accepted_media_type=None, renderer_context=None):
         response = (renderer_context or {}).get("response")
         if response is not None and response.status_code == 204:
