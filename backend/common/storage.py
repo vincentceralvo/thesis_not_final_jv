@@ -55,3 +55,12 @@ def signed_url(bucket, path, seconds=600, download_name=None):
         return None
     signed = _call("POST", f"object/sign/{bucket}/{path}", json={"expiresIn": seconds}).json()["signedURL"]
     return f"{settings.SUPABASE_URL}/storage/v1{signed}" + (f"&download={download_name}" if download_name else "")
+
+
+def signed_urls(bucket, paths, seconds=600):
+    """Sign many private files with one request. Returns {path: url}; files that are gone are left out."""
+    paths = [p for p in paths if p]
+    if not paths:
+        return {}
+    rows = _call("POST", f"object/sign/{bucket}", json={"expiresIn": seconds, "paths": paths}).json()
+    return {r["path"]: f"{settings.SUPABASE_URL}/storage/v1{r['signedURL']}" for r in rows if r.get("signedURL")}

@@ -23,3 +23,8 @@ export function authMessage(error: { code?: string; message: string; status?: nu
   }
   return error.status ? error.message : "We can't reach the sign-in service. Check your connection and try again.";
 }
+
+/** The quick check before an upload. The API checks the content itself. */
+export const photoProblem = (file: Pick<File, "type" | "size">) =>
+  !["image/jpeg", "image/png", "image/webp"].includes(file.type) ? "Use a JPEG, PNG or WebP photo."
+    : file.size > 10 * 1024 * 1024 ? "This photo is larger than 10 MB. Choose a smaller one." : undefined;

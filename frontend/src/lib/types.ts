@@ -99,3 +99,22 @@ export type Customer = {
   id: string; full_name: string; email: string; phone: string; address: string; is_active: boolean; order_count: number; request_count: number;
   last_order_at: string | null; total_spent: string | null; created_at: string;
 };
+
+// ---------- try-on and colors ----------
+export type TryOn = {
+  id: string; status: "queued" | "processing" | "completed" | "failed"; stage: string; progress: number; error: { code: string; message: string } | null;
+  product: { id: string; slug: string; name: string; price: string; available: boolean } | null; product_name: string;
+  person_url: string | null; garment_url: string | null; result_url: string | null; is_saved: boolean; inference_ms: number | null;
+  created_at: string; completed_at: string | null; expires_at: string;
+};
+export type TryOnLimits = { available: boolean; daily_limit: number; remaining: number };
+export type Undertone = "warm" | "cool" | "neutral";
+export type RecommendedColor = { name: string; hex: string; explanation: string; score: number };
+export type Analysis = {
+  id: string; skin_hex: string; depth: string; undertone: Undertone; estimated_undertone: Undertone; undertone_override: Undertone | null;
+  confidence: number; measurements: { lab: [number, number, number]; hue_angle: number; ita: number; limits: { cool_below: number; warm_above: number } };
+  warnings: string[]; recommended: RecommendedColor[]; alternatives: RecommendedColor[]; styling_advice: { text: string; written_at: string } | null;
+  is_saved: boolean; algorithm_version: string; created_at: string;
+};
+export type MatchedProduct = CatalogProduct & { matches: { color_id: string; color: string; hex: string; recommended: string; difference: number }[] };
+export type Palette = { id: string; analysis_id: string | null; name: string; undertone: Undertone; colors: { name: string; hex: string }[]; created_at: string };

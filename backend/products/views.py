@@ -78,6 +78,9 @@ class CatalogViewSet(viewsets.ReadOnlyModelViewSet):
         sort = get_choice(params, "sort", list(SORTS)) or "newest"
         return with_details(rows.order_by(*SORTS[sort]))
 
+    def get_serializer_context(self):
+        return {**super().get_serializer_context(), "colors": set(get_uuids(self.request.query_params, "colors"))}
+
     @extend_schema(parameters=[OpenApiParameter(n) for n in (
         "search", "category", "type", "colors", "sizes", "min_price", "max_price", "featured", "tryon", "sort")])
     def list(self, request, *args, **kwargs):

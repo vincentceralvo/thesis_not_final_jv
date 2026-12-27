@@ -38,8 +38,9 @@ export function Photo({ image, src, alt, className }: { image?: ProductImage | n
   );
 }
 
-export const Swatch = ({ color, size = "size-5" }: { color: Pick<Color, "name" | "hex">; size?: string }) => (
-  <span title={color.name} className={cx("inline-block shrink-0 rounded-full border border-ink/20", size)} style={{ backgroundColor: color.hex }} />
+/** `decorative` when the color name is written beside it, so screen readers don't say it twice. */
+export const Swatch = ({ color, size = "size-5", decorative }: { color: Pick<Color, "name" | "hex">; size?: string; decorative?: boolean }) => (
+  <span title={decorative ? undefined : color.name} className={cx("inline-block shrink-0 rounded-full border border-ink/20", size)} style={{ backgroundColor: color.hex }} />
 );
 
 export const Facts = ({ rows, className }: { rows: [string, ReactNode][]; className?: string }) => (
@@ -58,7 +59,7 @@ export function ItemList({ items }: { items: OrderItem[] }) {
           <div className="min-w-0 flex-1">
             <p className="font-semibold">{i.product_name}</p>
             <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-sm text-ink-soft">
-              {i.color_hex && <Swatch color={{ name: i.color_name, hex: i.color_hex }} size="size-3.5" />}{[i.color_name, i.size_name].filter(Boolean).join(", ")}
+              {i.color_hex && <Swatch color={{ name: i.color_name, hex: i.color_hex }} size="size-3.5" decorative />}{[i.color_name, i.size_name].filter(Boolean).join(", ")}
             </p>
             <p className="mt-1 text-sm">{i.quantity} × {money(i.unit_price, currency)}</p>
           </div>

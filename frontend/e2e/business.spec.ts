@@ -41,7 +41,7 @@ test("ready-made order: bag, submit, confirm, pay, complete", async ({ page, bro
   await step("Mark completed");
   await staff.goto("/admin/inventory-movements");
   await staff.getByRole("searchbox").fill(number);
-  await expect(staff.getByRole("cell", { name: "−2" })).toBeVisible();
+  await expect(staff.getByRole("row").filter({ hasText: number }).getByRole("cell", { name: "−2" })).toBeVisible();
 
   await page.reload();
   const tracking = page.locator("section", { has: page.getByRole("heading", { name: "Tracking" }) });

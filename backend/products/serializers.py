@@ -108,7 +108,10 @@ class CatalogSerializer(serializers.ModelSerializer):
         return {"name": product.category.name, "slug": product.category.slug}
 
     def get_image(self, product) -> dict | None:
-        images = list(product.images.all())
+        """The main photo, or one in a color the customer filtered by."""
+        images, wanted = list(product.images.all()), self.context.get("colors")
+        if wanted:
+            images.sort(key=lambda i: i.color_id not in wanted)
         return ImageSerializer(images[0]).data if images else None
 
     def get_colors(self, product) -> list[dict]:

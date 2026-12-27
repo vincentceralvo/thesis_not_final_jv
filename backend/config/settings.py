@@ -141,6 +141,7 @@ SPECTACULAR_SETTINGS = {
 
 # --- Security ---
 CORS_ALLOWED_ORIGINS = env_list("CORS_ALLOWED_ORIGINS", FRONTEND_URL)
+CORS_EXPOSE_HEADERS = ["Content-Disposition", "Retry-After"]  # download names, and when to try again
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 SECURE_SSL_REDIRECT = env_bool("SECURE_SSL_REDIRECT", not DEBUG)
 SECURE_REDIRECT_EXEMPT = [r"^api/v1/health$"]
@@ -159,3 +160,15 @@ LOGGING = {
     "root": {"handlers": ["console"], "level": env("LOG_LEVEL", "INFO")},
     "loggers": {"httpx": {"level": "WARNING"}},  # httpx logs URLs, which can hold signed tokens
 }
+
+# --- Virtual try-on: the CatVTON GPU service in inference/. Without a URL the feature reports itself as unavailable. ---
+TRYON_API_URL = env("TRYON_API_URL", "").rstrip("/")
+TRYON_API_TOKEN = env("TRYON_API_TOKEN", "")
+TRYON_TIMEOUT_SECONDS = int(env("TRYON_TIMEOUT_SECONDS", "900"))  # includes the wait for a GPU and the first model load
+TRYON_STEPS = int(env("TRYON_STEPS", "50"))
+TRYON_GUIDANCE = float(env("TRYON_GUIDANCE", "2.5"))
+TRYON_BACKGROUND = env_bool("TRYON_BACKGROUND", True)  # follow jobs in a thread, so results arrive with the browser closed
+
+# --- OpenAI: optional written styling advice. It never receives photos and never makes images. ---
+OPENAI_API_KEY = env("OPENAI_API_KEY", "")
+OPENAI_MODEL = env("OPENAI_MODEL", "")

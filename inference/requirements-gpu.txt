@@ -1,0 +1,22 @@
+accelerate==0.31.0
+diffusers==0.29.2
+transformers==4.27.3
+huggingface_hub==0.23.4
+numpy==1.26.4
+opencv-python-headless==4.10.0.84
+pillow==10.3.0
+PyYAML==6.0.1
+scipy==1.13.1
+scikit-image==0.24.0
+matplotlib==3.9.1
+tqdm==4.66.4
+# Needed by the DensePose and detectron2 code that ships with the demo
+av
+cloudpickle
+fvcore
+omegaconf
+pycocotools
+# The HTTP service
+fastapi==0.115.6
+python-multipart==0.0.20
+uvicorn==0.34.0

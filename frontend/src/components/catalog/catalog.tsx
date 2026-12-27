@@ -65,7 +65,7 @@ export function Catalog() {
                 </div>
               </fieldset>
               <fieldset><legend className="mb-3 font-semibold">Color</legend>
-                <div className="flex flex-wrap gap-2">{filters.data.colors.map((c) => { const on = f.colors.includes(c.id); return <button key={c.id} type="button" aria-pressed={on} className={chip(on)} onClick={() => toggle("colors", c.id)}><Swatch color={c} size="size-4" />{c.name}</button>; })}</div>
+                <div className="flex flex-wrap gap-2">{filters.data.colors.map((c) => { const on = f.colors.includes(c.id); return <button key={c.id} type="button" aria-pressed={on} className={chip(on)} onClick={() => toggle("colors", c.id)}><Swatch color={c} size="size-4" decorative />{c.name}</button>; })}</div>
               </fieldset>
               <fieldset><legend className="mb-3 font-semibold">Size</legend>
                 <div className="flex flex-wrap gap-2">{filters.data.sizes.map((s) => { const on = f.sizes.includes(s.id); return <button key={s.id} type="button" aria-pressed={on} className={chip(on)} onClick={() => toggle("sizes", s.id)}>{s.name}</button>; })}</div>

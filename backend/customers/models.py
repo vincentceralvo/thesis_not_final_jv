@@ -1,7 +1,9 @@
 from django.contrib.postgres.fields import ArrayField
 from django.db import models
 
+from common.api import DomainError
 from common.db import TimeStamped, UUIDModel
+from common.models import SystemSetting
 
 
 class Customer(TimeStamped):
@@ -34,3 +36,12 @@ class ConsentRecord(UUIDModel):
     class Meta(UUIDModel.Meta):
         db_table = "consent_records"
         ordering = ["-granted_at"]
+
+    @classmethod
+    def require(cls, customer_id, purpose):
+        """The customer's active consent to the current privacy policy, or a clear refusal."""
+        consent = cls.objects.filter(customer_id=customer_id, purpose=purpose, revoked_at=None,
+                                     policy_version=SystemSetting.get("privacy_policy_version")).first()
+        if not consent:
+            raise DomainError("Please agree to photo processing first.", "consent_required", 403)
+        return consent

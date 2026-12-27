@@ -8,4 +8,13 @@ export default async function setup() {
     sql(`update public.profiles set role_id = (select id from public.roles where key = '${role}') where email = '${email}'`);
   }
   manage("seed_demo");
+  // Earlier runs sell this shirt, so put it back in stock.
+  manage("shell", "-c", `
+from accounts.models import Profile
+from inventory.models import Stock
+from inventory.services import move_stock
+stock = Stock.objects.get(variant__product__slug="everyday-cotton-tee", variant__color__name="Charcoal", variant__size__name="L")
+if stock.quantity < 20:
+    move_stock(stock.variant_id, 20, "stock_in", "Restock for browser tests", Profile.objects.get(email="admin@example.com").id)
+`);
 }

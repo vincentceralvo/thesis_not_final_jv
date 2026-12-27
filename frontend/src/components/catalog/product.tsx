@@ -69,6 +69,7 @@ function Details({ product: p }: { product: CatalogDetail }) {
         <div className="mt-8 flex flex-wrap items-center gap-4">
           <Quantity value={quantity} max={variant?.max_quantity ?? 1} onChange={setQuantity} name={p.name} />
           <Button size="lg" disabled={!p.in_stock} onClick={add}>Add to bag</Button>
+          {p.tryon_type && p.images.some((i) => i.is_garment) && <ButtonLink size="lg" variant="secondary" href={`/try-on?product=${p.slug}&color=${colorId}`}>Try it on</ButtonLink>}
         </div>
         <div className="mt-10 border-t border-line pt-6 text-sm">
           <p className="text-ink-soft">Need a different cut, fabric or size?</p>
