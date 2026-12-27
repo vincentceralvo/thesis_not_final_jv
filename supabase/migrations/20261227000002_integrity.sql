@@ -50,6 +50,17 @@ end $$;
 create trigger guard_inventory_quantity before insert or update on public.inventory
   for each row execute function private.guard_inventory_quantity();
 
+-- Every variant has exactly one stock row, starting at zero.
+create or replace function private.create_inventory_row() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  insert into public.inventory (variant_id, low_stock_threshold)
+  values (new.id, coalesce((select (value #>> '{}')::integer from public.system_settings where key = 'low_stock_threshold'), 5));
+  return new;
+end $$;
+create trigger create_inventory_row after insert on public.product_variants
+  for each row execute function private.create_inventory_row();
+
 -- ---------- every order status change is recorded ----------
 -- The backend sets app.actor_id and app.status_note for the current transaction.
 create or replace function private.record_order_status() returns trigger

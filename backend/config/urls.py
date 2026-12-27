@@ -6,6 +6,12 @@ from common.views import HealthView
 urlpatterns = [
     path("api/v1/health", HealthView.as_view()),
     path("api/v1/", include("accounts.urls")),
+    path("api/v1/", include("customers.urls")),
+    path("api/v1/", include("products.urls")),
+    path("api/v1/", include("inventory.urls")),
+    path("api/v1/", include("orders.urls")),
+    path("api/v1/", include("production.urls")),
+    path("api/v1/", include("transactions.urls")),
     path("api/schema", SpectacularAPIView.as_view(), name="schema"),
     path("api/docs", SpectacularSwaggerView.as_view(url_name="schema")),
 ]

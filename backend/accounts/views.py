@@ -3,10 +3,8 @@ import uuid
 from django.db import transaction
 from django.db.models import Count, Q
 from django.utils import timezone
-from django.utils.dateparse import parse_date
 from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import mixins, status, viewsets
-from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -15,6 +13,7 @@ from common.api import DomainError
 from common.audit import audit
 from common.images import clean_image
 from common.models import AuditLog, SystemSetting
+from common.params import in_dates
 from customers.models import ConsentRecord
 
 from . import supabase_admin
@@ -222,16 +221,7 @@ class AuditLogViewSet(mixins.ListModelMixin, viewsets.GenericViewSet):
             rows = rows.filter(Q(actor_email__icontains=search) | Q(action__icontains=search) | Q(entity_id=search))
         if entity := params.get("entity_type"):
             rows = rows.filter(entity_type=entity)
-        for name, lookup in (("date_from", "created_at__date__gte"), ("date_to", "created_at__date__lte")):
-            if value := params.get(name):
-                try:
-                    day = parse_date(value)
-                except ValueError:
-                    day = None
-                if not day:
-                    raise ValidationError({name: ["Use the format YYYY-MM-DD."]})
-                rows = rows.filter(**{lookup: day})
-        return rows
+        return in_dates(rows, params)
 
 
 class SettingViewSet(viewsets.GenericViewSet):

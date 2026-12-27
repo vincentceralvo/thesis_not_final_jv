@@ -2,6 +2,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { api, ApiError } from "./api";
 import { supabase } from "./supabase/client";
+import { bag } from "./bag";
 import type { Me, Store } from "./types";
 
 /** The signed-in person, or null when signed out. */
@@ -32,5 +33,6 @@ export function useStore() {
 
 export async function signOut(to = "/") {
   await supabase().auth.signOut({ scope: "local" });
+  bag.clear();
   window.location.assign(to); // full reload, so no private data stays in memory
 }

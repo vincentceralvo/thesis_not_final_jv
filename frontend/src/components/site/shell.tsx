@@ -1,8 +1,9 @@
 "use client";
-import { Menu, UserRound, X } from "lucide-react";
+import { Menu, ShoppingBag, UserRound, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, type ReactNode } from "react";
+import { useBag } from "@/lib/bag";
 import { signOut, useMe, useStore } from "@/lib/hooks";
 import { ButtonLink, cx } from "../ui";
 import { ACCOUNT_LINKS, MAIN_LINKS } from "./links";
@@ -22,6 +23,7 @@ export function SiteHeader() {
   const { data: me } = useMe();
   const store = useStore();
   const [open, setOpen] = useState(false);
+  const count = useBag().reduce((sum, i) => sum + i.quantity, 0);
   const close = () => setOpen(false);
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-ivory/95 backdrop-blur">
@@ -41,6 +43,12 @@ export function SiteHeader() {
             <Link href={me.role.is_staff ? "/admin" : "/dashboard"} className="hidden items-center gap-2 rounded-full border border-taupe px-3 py-1.5 text-sm hover:bg-beige sm:flex">
               <UserRound className="size-4" aria-hidden />
               <span className="max-w-32 truncate">{me.role.is_staff ? "Admin portal" : me.full_name.split(" ")[0] || "My account"}</span>
+            </Link>
+          )}
+          {!me?.role.is_staff && (
+            <Link href="/bag" aria-label={`Bag, ${count} ${count === 1 ? "item" : "items"}`} className="relative rounded-full p-2.5 hover:bg-beige">
+              <ShoppingBag className="size-5" aria-hidden />
+              {count > 0 && <span aria-hidden className="absolute right-0 top-0 grid h-5 min-w-5 place-items-center rounded-full bg-mocha px-1 text-xs font-semibold text-white">{count}</span>}
             </Link>
           )}
           <button type="button" aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} aria-controls="site-menu"

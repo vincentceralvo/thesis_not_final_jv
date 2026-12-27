@@ -44,7 +44,7 @@ export function Staff() {
               <tr key={u.id}>
                 <td><span className="block font-semibold">{u.full_name || "No name"}</span><span className="text-ink-soft">{u.email}</span></td>
                 <td>
-                  <select aria-label={`Role for ${u.email}`} className={`${inputClass} w-auto`} value={u.role.id} disabled={u.id === me?.id || change.isPending} onChange={(e) => change.mutate({ id: u.id, role_id: e.target.value })}>
+                  <select aria-label={`Role for ${u.email}`} className={`${inputClass} w-auto!`} value={u.role.id} disabled={u.id === me?.id || change.isPending} onChange={(e) => change.mutate({ id: u.id, role_id: e.target.value })}>
                     {roles.data?.map((r) => <option key={r.id} value={r.id}>{r.name}</option>) ?? <option value={u.role.id}>{u.role.name}</option>}
                   </select>
                 </td>

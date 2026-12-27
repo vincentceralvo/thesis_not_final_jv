@@ -145,3 +145,62 @@ def image_file(size=(600, 800), color=(200, 180, 160), fmt="JPEG", name="photo.j
     buffer.seek(0)
     buffer.name = name
     return buffer
+
+
+@pytest.fixture
+def seeds(transactional_db):
+    """Transactional tests empty every table afterwards, so put the roles and settings back first."""
+    from accounts.models import Role
+    if not Role.objects.exists():
+        with connection.cursor() as cursor:
+            cursor.execute((ROOT / "supabase/migrations/20261227000003_roles_and_settings.sql").read_text())
+
+
+@pytest.fixture
+def shop(db, make_user):
+    """A small catalog: a ready-made shirt (white M: 5, white L: 0, black M: 3) and a made-to-order gown."""
+    from types import SimpleNamespace
+
+    from inventory.services import move_stock
+    from products.models import Category, Color, Product, ProductImage, Size, Variant
+
+    staff = make_user("inventory_staff")
+    category = Category.objects.create(name="Tops", slug="tops")
+    white, black = Color.objects.create(name="White", hex="#FFFFFF"), Color.objects.create(name="Black", hex="#000000")
+    medium, large = Size.objects.create(name="M", sort_order=1), Size.objects.create(name="L", sort_order=2)
+    shirt = Product.objects.create(category=category, name="Linen Shirt", slug="linen-shirt", product_type="ready_made", status="active",
+                                   price="500.00", cost_price="200.00", tryon_type="upper")
+    gown = Product.objects.create(category=category, name="Evening Gown", slug="evening-gown", product_type="made_to_order",
+                                  status="active", price="3000.00", production_days=10)
+    for product in (shirt, gown):
+        ProductImage.objects.create(product=product, storage_path=f"{product.id}/x.jpg", width=600, height=800, is_primary=True)
+
+    def variant(product, color, size, stock=0):
+        row = Variant.objects.create(product=product, color=color, size=size, sku=uuid.uuid4().hex)
+        if stock:
+            move_stock(row.id, stock, "stock_in", "Opening stock", staff.id)
+        return row
+
+    return SimpleNamespace(
+        category=category, white=white, black=black, medium=medium, large=large, shirt=shirt, gown=gown,
+        white_m=variant(shirt, white, medium, 5), white_l=variant(shirt, white, large), black_m=variant(shirt, black, medium, 3),
+        gown_m=variant(gown, black, medium))
+
+
+@pytest.fixture
+def order_for(as_user):
+    def order(customer, *items, **extra):
+        response = as_user(customer).post("/api/v1/orders", {"items": [{"variant_id": str(v.id), "quantity": q} for v, q in items], **extra})
+        assert response.status_code == 201, response.json()
+        return response.json()["data"]
+    return order
+
+
+@pytest.fixture
+def move(as_user):
+    """Move an order through statuses as a staff member and return the last response."""
+    def run(staff, order_id, *statuses, note=""):
+        for status in statuses:
+            response = as_user(staff).post(f"/api/v1/admin/orders/{order_id}/status", {"status": status, "note": note})
+        return response
+    return run

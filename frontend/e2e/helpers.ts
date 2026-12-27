@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { expect, type Page } from "@playwright/test";
+import { expect, type Browser, type Page } from "@playwright/test";
 
 export const PASSWORD = "Password123";
 const MAIL = "http://127.0.0.1:54324/api/v1";
@@ -47,3 +47,13 @@ export async function signIn(page: Page, email: string, path = "/login", passwor
 }
 
 export const manage = (...args: string[]) => execFileSync("../backend/.venv/bin/python", ["../backend/manage.py", ...args], { encoding: "utf8" });
+
+/** Direct access to the local database, for test set-up only. */
+export const sql = (query: string) => execFileSync("docker", ["compose", "-f", "../infra/local/compose.yaml", "exec", "-T", "db", "psql", "-U", "postgres", "-qAt", "-c", query], { encoding: "utf8" }).trim();
+
+export async function staffPage(browser: Browser, who: "admin" | "manager" | "tailor") {
+  const page = await (await browser.newContext({ baseURL: "http://localhost:3000" })).newPage();
+  await signIn(page, `${who}@example.com`, "/admin/login");
+  await expect(page).toHaveURL("/admin");
+  return page;
+}

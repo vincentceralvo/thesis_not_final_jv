@@ -3,6 +3,15 @@ from contextlib import contextmanager
 from django.db import connection, models, transaction
 
 
+class ColumnDefault(models.Expression):
+    """Compiles to DEFAULT, so PostgreSQL applies the default the migration defined."""
+
+    allowed_default = True
+
+    def as_sql(self, compiler, connection):
+        return "DEFAULT", []
+
+
 class UUIDModel(models.Model):
     """Base for tables defined in supabase/migrations. PostgreSQL generates the id."""
 
