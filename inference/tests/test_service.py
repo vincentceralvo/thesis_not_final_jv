@@ -9,9 +9,11 @@ import time
 
 import numpy as np
 import pytest
+import uvicorn
 from catvton_service.config import Config
 from catvton_service.engine import CatVTONEngine, TryOnError, check_image, check_output
 from catvton_service.jobs import LocalJobs
+from catvton_service.relay import relay, wait_until_up
 from catvton_service.server import create_app
 from fastapi.testclient import TestClient
 from PIL import Image
@@ -154,3 +156,42 @@ def test_mask_coverage_check(share, ok):
 def test_missing_model_code_is_an_error_not_a_fake_image(tmp_path):
     with pytest.raises(ImportError):
         CatVTONEngine(Config(token=TOKEN, code_dir=str(tmp_path), device="cpu")).load()
+
+
+@pytest.fixture
+def local_server():
+    """The service on a real port, as it runs inside a Modal GPU container."""
+    engine, config = StandIn(), Config(token=TOKEN)
+    jobs = LocalJobs(engine, config)
+    server = uvicorn.Server(uvicorn.Config(create_app(jobs, config), port=8097, log_level="error"))
+    thread = threading.Thread(target=server.run, daemon=True)
+    thread.start()
+    wait_until_up("http://127.0.0.1:8097", 10)
+    yield engine, jobs
+    server.should_exit = True
+    thread.join(5)
+
+
+def run_relay(url="http://127.0.0.1:8097"):
+    row, seen = {}, []
+    payload = {"person": png(), "garment": png(), "cloth_type": "upper", "seed": 7, "steps": 30, "guidance": 2.5}
+    relay(url, TOKEN, payload, lambda **fields: (row.update(fields), seen.append(fields["status"])), every=0.05)
+    return row, seen
+
+
+def test_relay_copies_the_result_and_leaves_nothing_behind(local_server):
+    row, seen = run_relay()
+    assert row["status"] == "completed" and row["model_version"] == "stand-in" and "id" not in row
+    assert Image.open(io.BytesIO(row["result"])).size == (768, 1024)
+    assert local_server[1].rows == {}
+
+
+def test_relay_passes_on_model_errors(local_server):
+    local_server[0].error = TryOnError("no_person", "No person was found.")
+    row, _ = run_relay()
+    assert row["status"] == "failed" and row["error"]["code"] == "no_person" and "result" not in row
+
+
+def test_relay_reports_a_dead_service():
+    row, _ = run_relay("http://127.0.0.1:9")
+    assert row["status"] == "failed" and row["error"]["code"] == "inference_failed"

@@ -16,6 +16,7 @@ cloudpickle
 fvcore
 omegaconf
 pycocotools
+setuptools<70  # newer versions removed pkg_resources, which detectron2 imports
 # The HTTP service
 fastapi==0.115.6
 python-multipart==0.0.20
